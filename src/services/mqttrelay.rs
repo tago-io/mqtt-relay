@@ -166,7 +166,7 @@ async fn subscribe_to_topics(client: &AsyncClient, relay_cfg: &RelayConfig) {
   }
 }
 
-async fn handle_mqtt_connection(eventloop: &mut rumqttc::EventLoop) -> Result<(), rumqttc::ConnectionError> {
+async fn handle_mqtt_connection(eventloop: &mut rumqttc::EventLoop) -> anyhow::Result<()> {
   match eventloop.poll().await {
     Ok(notification) => {
       if let rumqttc::Event::Incoming(rumqttc::Packet::ConnAck(_)) = notification {
@@ -174,7 +174,7 @@ async fn handle_mqtt_connection(eventloop: &mut rumqttc::EventLoop) -> Result<()
       }
       Ok(())
     }
-    Err(e) => Err(e),
+    Err(e) => Err(e.into()),
   }
 }
 
