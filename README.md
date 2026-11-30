@@ -129,8 +129,10 @@ tagoio-relay init [--config-path /path/to/config]
 Starts the MQTT Relay service.
 
 ```sh
-tagoio-relay start [--verbose info,error,mqtt,network] [--config-path /path/to/.tagoio-mqtt-relay.toml]
+tagoio-relay start [--verbose error,info,mqtt,network] [--config-path /path/to/.tagoio-mqtt-relay.toml] [--unsafe-mode]
 ```
+
+`--unsafe-mode` disables client certificate verification on the downlink port. Downlink from TagoIO only works with this flag. See [Middleware Endpoint](#middleware-endpoint-optional).
 
 ## Configuration File and Environment Variables
 
@@ -209,6 +211,11 @@ The Middleware Endpoint allows the TagoIO MQTT Relay to receive messages from Ta
 
 The Relay comes with pre-set TLS certificates configured during build time, so you don't need to set them up manually.
 
+> [!WARNING]
+> Client certificate verification on the downlink port is deprecated. Downlink from TagoIO only works when the Relay starts with `--unsafe-mode`. This applies to production and to local testing.
+>
+> In unsafe mode, the Relay accepts unauthenticated HTTPS requests on the downlink port and publishes any `POST /publish` request to your Broker. Restrict network access to that port.
+
 #### Setting Up the Middleware Endpoint
 
 1. **Public HTTPs Endpoint:**:
@@ -216,12 +223,14 @@ The Relay comes with pre-set TLS certificates configured during build time, so y
 2. **Configure the Downlink Port:**
   The default port for the Middleware Endpoint is 3001, but you can change this by setting the downlink_port in your (configuration file)[#configuration-file-and-environment-variables].
 Repl
-3. **Local Testing**:
-  For local testing, you can use tools like ngrok or tailscale to expose your local server to the internet securely. Ensure to run the relay with the `--unsafe-mode` flag.
+3. **Start the Relay in unsafe mode:**
+   Downlink only works with the `--unsafe-mode` flag.
 
-  ```sh
-  tagoio-relay start --unsafe-mode
-  ```
+   ```sh
+   tagoio-relay start --unsafe-mode
+   ```
+4. **Local Testing**:
+  For local testing, you can use tools like ngrok or tailscale to expose your local server to the internet securely.
 
   **Using Ngrok:**
   ```bash
@@ -232,7 +241,7 @@ Repl
   ```bash
   tailscale funnel 3001
   ```
-4. **Network Middleware Endpoint:**
+5. **Network Middleware Endpoint:**
    To enable the Middleware Endpoint, you need to set the field `Middleware Endpoint` in your Network at TagoIO to the generated URL (e.g., https://abcd1234.ngrok.io) as your Middleware Endpoint in TagoIO.
 
 ## License
