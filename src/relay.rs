@@ -57,6 +57,11 @@ fn create_ssl_acceptor(unsafe_mode: bool) -> Result<Arc<SslAcceptor>, openssl::e
   acceptor.check_private_key()?;
 
   if !unsafe_mode {
+    log::warn!(
+      target: "security",
+      "Client certificate verification on the downlink port is deprecated. Downlink from TagoIO only works with --unsafe-mode, which accepts unauthenticated requests on that port. Restrict network access to it."
+    );
+
     // Create a new X509Store and add the CA certificate to it
     let mut store_builder = X509StoreBuilder::new()?;
     store_builder.add_cert(ca.clone())?;
@@ -157,8 +162,8 @@ struct PublishRequest {
 }
 
 /**
-* Handle incoming publish requests from the HTTP server
-*/
+ * Handle incoming publish requests from the HTTP server
+ */
 struct JsonError(axum::http::StatusCode);
 
 impl IntoResponse for JsonError {
