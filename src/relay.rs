@@ -162,8 +162,8 @@ struct PublishRequest {
 }
 
 /**
-* Handle incoming publish requests from the HTTP server
-*/
+ * Handle incoming publish requests from the HTTP server
+ */
 struct JsonError(axum::http::StatusCode);
 
 impl IntoResponse for JsonError {
